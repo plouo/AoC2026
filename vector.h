@@ -32,6 +32,7 @@ intvector createiv(){
 
 void resizeiv(intvector* v, int N){
   int* data = (int*)malloc(sizeof(int)*N);
+  if(data==NULL){fprintf(stderr,"erreur allocation de data"); exit(1);}
   for(int i=0; i<v->size; i++){
     data[i]=v->data[i];
   }
@@ -59,6 +60,7 @@ charvector createcv(){
 
 void resizecv(charvector* v, int N){
   char* data = (char*)malloc(sizeof(char)*N);
+  if(data==NULL){fprintf(stderr,"erreur allocation de data"); exit(1);}
   for(int i=0; i<v->size; i++){
     data[i]=v->data[i];
   }
@@ -86,6 +88,7 @@ stringvector createsv(){
 
 void resizesv(stringvector* v, int N){
   char** data = (char**)malloc(sizeof(char*)*N);
+  if(data==NULL){fprintf(stderr,"erreur allocation de data"); exit(1);}
   for(int i=0; i<v->size; i++){
     data[i]=v->data[i];
   }
@@ -101,4 +104,15 @@ void pushsv(stringvector* v, char* x){
   }
   v->data[v->size]=x;
   v->size++;
+}
+
+int main(void){
+  stringvector v = createsv();
+  pushsv(&v, "ligne 1");
+  pushsv(&v, "ligne 2");
+  pushsv(&v, "ligne 3");
+  pushsv(&v, "ligne 4");
+  pushsv(&v, "finfin");
+  printf(v.data[2]);
+  return 0;
 }
