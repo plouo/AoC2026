@@ -106,7 +106,7 @@ void pushsv(stringvector* v, char* x){
   v->size++;
 }
 
-int main(void){
+/*int main(void){
   stringvector v = createsv();
   pushsv(&v, "ligne 1");
   pushsv(&v, "ligne 2");
@@ -115,4 +115,4 @@ int main(void){
   pushsv(&v, "finfin");
   printf(v.data[2]);
   return 0;
-}
+}*/
