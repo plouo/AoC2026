@@ -20,23 +20,40 @@ int main(void)
     int len = strlen(str);
     int t = 0;
     char* ordre = "roygbvroygbv";
-    char prec = 'r';
-
-    for(int i = 0; i< len; i++)
-    {
-        char c = str[i];
-        if(prec == c){
-            t += 6;
-        }
-        else{
-        int j = 0;
-        while (prec!= ordre[j]){j++;}
-        int k = 0;
-        while(c!= ordre[j+k]){k++;}
-        prec = c;
-        t += k;
-        }
+    int eachletter[256] = {0};
+    char prec = 'v';
+    int total = 0;
+    for(int i = 0; i < len; i++){
+        total ++;
+        eachletter[str[i]]++;
     }
+    int pos = 5;
+    int diff = 6*(eachletter['r']);
+    total -= eachletter['r'];
+
+    while(total > 0)
+    {
+        printf("%c:",prec);
+        if(eachletter[prec] != 0)
+        {
+            diff+=5;
+            t += 6*(eachletter[prec]-1);
+        }
+        else
+        {
+            diff --;
+        }
+        total -= eachletter[prec];
+        pos += 5;
+        if(pos >= 6)
+        {
+            pos -= 6;
+        }
+        prec = ordre[pos];
+        printf("%d %d\n",diff,t);
+    }
+
+    t+=diff;
     printf("%d",t);
     free(str);
 
