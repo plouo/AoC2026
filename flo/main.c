@@ -1,48 +1,44 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <stdbool.h>
+#include <string.h>
+
 #include "fichiers.h"
 #include "vector.h"
+#define max_char 1024
 
 int main(void)
 {
-    stringvector sv = createsv();
-    intvector vi = createiv();
-    extract_lines("input.txt",&sv,4);
-    int max = 0;
-    for(int i =0; i< sv.size; i++)
+    FILE* file = fopen("input.txt","r");
+    if(file == NULL)
     {
-        int num = atoi(sv.data[i]);
-        if(num>max)
-            max = num;
-        pushiv(&vi,num);
+        fprintf(stderr,"erreur, ouverture de fichier au chemin:  %s\n","input.txt");
     }
-    int* tab = calloc(max,sizeof(int));
-    for(int i = 0; i< vi.size;i++)
+    char* str = malloc(max_char);
+    char * res = fgets(str,max_char,file);
+    fclose(file);
+    printf("%s\n",str);
+    int len = strlen(str);
+    int t = 0;
+    char* ordre = "roygbvroygbv";
+    char prec = 'r';
+
+    for(int i = 0; i< len; i++)
     {
-        tab[vi.data[i]]++;
-    }
-    int min_i[] = {0,0,0};
-    for(int i = 0; i < max; i++)
-    {
-        if(tab[i] == 0)
-            continue;
-        if(tab[i] < tab[min_i[0]])
-        {
-            min_i[2] = min_i[1];
-            min_i[1] = min_i[0];
-            min_i[0] = i; 
+        char c = str[i];
+        if(prec == c){
+            t += 6;
         }
-        else if(tab[i] < tab[min_i[1]])
-        {
-            min_i[2] = min_i[1];
-            min_i[1] = i;
-        }
-        else if(tab[i] < tab[min_i[2]])
-        {
-            min_i[2] = i; 
+        else{
+        int j = 0;
+        while (prec!= ordre[j]){j++;}
+        int k = 0;
+        while(c!= ordre[j+k]){k++;}
+        prec = c;
+        t += k;
         }
     }
-    printf("%d,%d,%d,%d\n",min_i[0],min_i[1],min_i[2],min_i[0]*min_i[1]*min_i[2]);
+    printf("%d",t);
+    free(str);
+
     return 0;
 }
