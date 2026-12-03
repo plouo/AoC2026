@@ -42,7 +42,7 @@ void resizesv(stringvector* v, int N);
 
 void pushsv(stringvector* v, char* x);
 
-
+void affichetab(int* tab,int taille);
 /*int main(void){
   stringvector v = createsv();
   pushsv(&v, "ligne 1");

@@ -1,61 +1,39 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
+#include <stdbool.h>
 #include "fichiers.h"
 #include "vector.h"
-#define max_char 1024
+
+
+bool corners(stringvector map, int xcorner, int ycorner, int square_size);
+
 
 int main(void)
 {
-    FILE* file = fopen("input.txt","r");
-    if(file == NULL)
+    stringvector map = createsv(); 
+    printf("file...");
+    extract_lines2("input.txt",&map);
+    printf("\n[]\n");
+    int len = map.size;
+    int c = 0;
+    for(int i = len; i>=2; i--)
     {
-        fprintf(stderr,"erreur, ouverture de fichier au chemin:  %s\n","input.txt");
-    }
-    char* str = malloc(max_char);
-    char * res = fgets(str,max_char,file);
-    fclose(file);
-    printf("%s\n",str);
-    int len = strlen(str);
-    int t = 0;
-    char* ordre = "roygbvroygbv";
-    int eachletter[256] = {0};
-    char prec = 'v';
-    int total = 0;
-    for(int i = 0; i < len; i++){
-        total ++;
-        eachletter[str[i]]++;
-    }
-    int pos = 5;
-    int diff = 6*(eachletter['r']);
-    total -= eachletter['r'];
-
-    while(total > 0)
-    {
-        printf("%c:",prec);
-        if(eachletter[prec] != 0)
+        for(int x = 0; x<= len-i; x++)
         {
-            diff+=5;
-            t += 6*(eachletter[prec]-1);
+            for(int y = 0; y<= len-i; y++)
+            {
+                if(corners(map,x,y,i))
+                    c++;
+            }
         }
-        else
-        {
-            diff --;
-        }
-        total -= eachletter[prec];
-        pos += 5;
-        if(pos >= 6)
-        {
-            pos -= 6;
-        }
-        prec = ordre[pos];
-        printf("%d %d\n",diff,t);
     }
-
-    t+=diff;
-    printf("%d",t);
-    free(str);
-
+    printf("%d",c);
     return 0;
+}
+
+
+bool corners(stringvector map, int xcorner, int ycorner, int square_size)
+{
+    return map.data[xcorner][ycorner] == '#'&& map.data[xcorner+square_size-1][ycorner] == '#' && map.data[xcorner][ycorner+square_size-1] == '#' && map.data[xcorner+square_size-1][ycorner+square_size-1] == '#';
 }

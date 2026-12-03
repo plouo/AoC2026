@@ -89,3 +89,12 @@ void pushsv(stringvector* v, char* x){
   v->data[v->size]=x;
   v->size++;
 }
+
+
+void affichetab(int* tab,int taille){
+  //affiche le tableau x1,x2,...,xn,
+  for(int i=0; i<taille; i++){
+    printf("%d,",tab[i]);
+  }
+  printf("\n");
+}

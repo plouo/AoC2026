@@ -9,4 +9,6 @@
 void extract_lines(char* path, stringvector* vect, int max_char);
 
 char** bad_extract_lines(char* path, int nb_lines, int max_char);
+
+void extract_lines2(char* path, stringvector* vect);
 #endif
