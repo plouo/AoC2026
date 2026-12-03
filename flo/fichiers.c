@@ -3,7 +3,7 @@
 #include <stdbool.h>
 #include "fichiers.h"
 #include "vector.h"
-#define debug printf("d\n")
+
 
 void extract_lines2(char* path, stringvector* vect)
 {

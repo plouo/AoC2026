@@ -4,9 +4,9 @@
 #include <stdbool.h>
 #include "fichiers.h"
 #include "vector.h"
+#define debug printf("d\n")
 
-
-bool corners(stringvector map, int xcorner, int ycorner, int square_size);
+bool corners(stringvector map, int xcorner, int ycorner,int vx, int vy);
 
 
 int main(void)
@@ -17,14 +17,21 @@ int main(void)
     printf("\n[]\n");
     int len = map.size;
     int c = 0;
-    for(int i = len; i>=2; i--)
+    for(int i = 1; i<len; i++)
     {
-        for(int x = 0; x<= len-i; x++)
+        for(int k = 0;k<len;k++)
         {
-            for(int y = 0; y<= len-i; y++)
+            int vx = i;
+            int vy = k;
+            //printf("%d,%d\n",i,k);
+            int correc = vy;
+            for(int x = 0+correc; x< len-i; x++)
             {
-                if(corners(map,x,y,i))
-                    c++;
+                for(int y = 0; y< len-(vx+vy); y++)
+                {
+                    if(corners(map,x,y,vx,vy))
+                        c++;
+                }
             }
         }
     }
@@ -33,7 +40,7 @@ int main(void)
 }
 
 
-bool corners(stringvector map, int xcorner, int ycorner, int square_size)
+bool corners(stringvector map, int xcorner, int ycorner,int vx, int vy)
 {
-    return map.data[xcorner][ycorner] == '#'&& map.data[xcorner+square_size-1][ycorner] == '#' && map.data[xcorner][ycorner+square_size-1] == '#' && map.data[xcorner+square_size-1][ycorner+square_size-1] == '#';
+    return map.data[xcorner][ycorner] == '#'&& map.data[xcorner+vx][ycorner+vy] == '#' && map.data[xcorner-vy][ycorner+vx] == '#' && map.data[xcorner+vx-vy][ycorner+vx+vy] == '#';
 }
