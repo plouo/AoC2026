@@ -4,43 +4,54 @@
 #include <stdbool.h>
 #include "fichiers.h"
 #include "vector.h"
-#define debug printf("d\n")
 
-bool corners(stringvector map, int xcorner, int ycorner,int vx, int vy);
-
+int pattern(char* codebar, int len);
 
 int main(void)
 {
-    stringvector map = createsv(); 
-    printf("file...");
-    extract_lines2("input.txt",&map);
-    printf("\n[]\n");
-    int len = map.size;
+    stringvector sv = createsv();
+    extract_lines2("input.txt",&sv);
+
     int c = 0;
-    for(int i = 1; i<len; i++)
+    for(int i = 0; i< sv.size; i++)
     {
-        for(int k = 0;k<len;k++)
+        char* codebar = sv.data[i];
+        int len = strlen(codebar);
+        if(codebar[len-1] == '\n')
         {
-            int vx = i;
-            int vy = k;
-            //printf("%d,%d\n",i,k);
-            int correc = vy;
-            for(int x = 0+correc; x< len-i; x++)
-            {
-                for(int y = 0; y< len-(vx+vy); y++)
-                {
-                    if(corners(map,x,y,vx,vy))
-                        c++;
-                }
-            }
+            codebar[len-1] = '\0';
+            len -= 1;
         }
+        printf("%s",codebar);
+        int res = pattern(codebar,len);
+        printf(",%d\n",res);
+        c+=res;
     }
-    printf("%d",c);
+    printf("%d\n",c);
     return 0;
 }
 
-
-bool corners(stringvector map, int xcorner, int ycorner,int vx, int vy)
+int pattern(char* codebar, int len)
 {
-    return map.data[xcorner][ycorner] == '#'&& map.data[xcorner+vx][ycorner+vy] == '#' && map.data[xcorner-vy][ycorner+vx] == '#' && map.data[xcorner+vx-vy][ycorner+vx+vy] == '#';
+    for(int l = 1; l < len; l++)
+    {
+        char copy[30] = {0};
+        strcpy(copy,codebar);
+        bool tst = true;
+        for(int j = l; j < len; j++)
+        {
+            if(copy[(j-l)%l] == '?')
+            {
+                copy[(j-l)%l] = copy[j];
+            }
+            else if(copy[(j-l)%l] != copy[j] && copy[j] != '?')
+            {
+                tst = false;
+                break;
+            }
+        }
+        if(tst)
+            return l;
+    }
 }
+
