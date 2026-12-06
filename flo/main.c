@@ -1,238 +1,297 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "fichiers.h"
+#include <stdbool.h>
 #include "vector.h"
-#include "list.h"
-#include "tree.h"
+#include "fichiers.h"
+#define MAP_SIZE 2500
 
-#define MAP_SIZE 10000
-#define NB_INSTR 9
+typedef struct point
+{
+    bool def;
+    int x;
+    int y;
+}Point;
 
-int call(char* c, int input);
+typedef struct graph_node
+{
+    int n;
+    int* tabi;
+    Point* coords;
+}Gnode;
 
-int num(int n,int input);
-int star(int n,int input);
-int divi(int n,int input);
-int arrow(int n1,int n2,int input);
-int oct(int input);
-int bksp(int input);
+void add_links(Gnode* map,char* line);
+void nd_init(Gnode* map, int i);
+bool lnk_to(Gnode* map, int v1, int v2);
+void add_value(Gnode* map, int i, int v);
 
-int nxt_perm(int tab[], int mod_tab[],int n);
+void coordinates(Gnode* map,int origin);
+Point set_coords(int x, int y);
+int inter(Gnode* map,int a, int b, int excl);
 
-//void to_str(char* str, int num);
-int puis(int a, int n);
-
-void eval(Tree* tr,int* map,char** instr);
-
-void eval2(int val,int * map,char** instr);
-
-int divi_euclidienne(int a, int b);
 
 int main(void)
 {
-    /*stringvector sv = createsv();
-    extract_lines_sep("input.txt",&sv,' ');
-    for(int i = 0; i < sv.size; i++)
+    stringvector sv = createsv();
+    extract_lines2("input.txt",&sv);
+
+    Gnode map[MAP_SIZE] = {{0,NULL,NULL}};
+    
+    for(int i = 0; i< sv.size; i++)
     {
         //printf("%s\n",sv.data[i]);
+        add_links(map,sv.data[i]);
+    }
+    int j = 0;
+    //printf("%d\n",j);
+    while(j< MAP_SIZE && map[j].n != 2){j++;}
+
+    coordinates(map,j);
+
+
+    /*
+    int prev = 0;
+    for(int i = 0; i < 20; i++)
+    {
+        printf("%d, (%d,%d)\n",j,map[j].coords[0].x,map[j].coords[0].y);
+        int k = 0;
+        while(k < map[j].n && (map[map[j].tabi[k]].n >3 || map[j].tabi[k] == prev)){k++;}
+        prev = j;
+        j = map[j].tabi[k];
+    }
+    //printf("%d\n",j);
+    int k = 0;
+    while(k < map[j].n && (map[map[j].tabi[k]].n >3 || map[j].tabi[k] == prev)){k++;}
+    int nxt = map[j].tabi[k];
+    //printf("%d\n",nxt);
+
+    int pprev = 0;
+    int top = prev;
+    int bot = nxt;
+    for(int i = 0; i < 20; i++)
+    {
+        //printf("%d\n",j);
+        int k = 0;
+        while(k < map[j].n && (map[j].tabi[k] == top || map[j].tabi[k] == pprev || map[j].tabi[k] == bot)){k++;}
+        pprev = j;
+        j = map[j].tabi[k];
+        top = inter(map,top,j,pprev);
+        bot = inter(map,bot,j,pprev);
     }*/
-    //char* tab1[] = {"[0->3]","[9]","[4]"};
-    //char* tab[] = {"[9]", "[*9]", "[/2]", "[1->9]", "[oct]", "[bksp]"};
-    char* tab[] = {"[0->3]", "[/2]", "[9]", "[bksp]", "[oct]", "[*5]", "[1->9]", "[4]", "[*7]"};
-    //char* tab3[] = {"[0->3]", "[/2]", "[9]", "[bksp]", "[oct]", "[*5]", "[1->9]", "[4]", "[*7]","[]"};
-    Tree* tr = create_node(0);
-    int map[MAP_SIZE] = {0};
-    map[0] = 1;
-    //printf("%d\n",divi_euclidienne(21,2));
-    eval(tr,map,tab);
-    //printf("%d\n",call("[oct]",9999));
 
-
-    int s = 0;
+    int k;
     for(int i = 0; i<MAP_SIZE; i++)
     {
-        if(map[i] != 0)
-            s+=i;
+        if(map[i].tabi != NULL && map[i].coords[0].x == 21 && map[i].coords[0].x == 21)
+            k = i;
     }
-    printf("%d",s);
 
-    free_tree(tr);
+
+
+    printf("milieu : %d\n",k);
+
+    
+    map[1].coords[0].y = 41- map[1].coords[0].y;
+    map[2].coords[0].y = 41- map[2].coords[0].y;
+    map[3].coords[0].y = 41- map[3].coords[0].y;
+    map[2026].coords[0].y = 41- map[2026].coords[0].y;
+
+    map[1].coords[1].x = 47;
+    map[1].coords[1].y = 30;
+    map[2].coords[1].x = 29;
+    map[2].coords[1].y = 59;
+    map[3].coords[1].x = 56;
+    map[3].coords[1].y = 35;
+    
+    
+    printf("x:%d, y:%d\ttx %d, ty: %d\n",map[1].coords[0].x,map[1].coords[0].y,map[1].coords[1].x-map[1].coords[0].x,map[1].coords[1].y-map[1].coords[0].y);
+    printf("x:%d, y:%d\ttx %d, ty: %d\n",map[2].coords[0].x,map[2].coords[0].y,map[2].coords[1].x-map[2].coords[0].x,map[2].coords[1].y-map[2].coords[0].y);
+    printf("x:%d, y:%d\ttx %d, ty: %d\n",map[3].coords[0].x,map[3].coords[0].y,map[3].coords[1].x-map[3].coords[0].x,map[3].coords[1].y-map[3].coords[0].y);
+    printf("x:%d, y:%d\n",map[2026].coords[0].x,map[2026].coords[0].y);
+
+
+
+    for(int i = 0; i<MAP_SIZE; i++)
+    {
+        if(map[i].tabi != NULL)
+        {
+            free(map[i].tabi);
+            free(map[i].coords);
+        }
+    }
     return 0;
 }
 
-int nxt_perm(int tab[], int mod_tab[],int n)
+Point set_coords(int x, int y)
 {
-    for(int i = n-1; i>=0; i--)
-    {
-        tab[i] = (tab[i]+1)%mod_tab[i]; 
-        if(tab[i] != 0)
-            return 0;
-    }
-    return -1;
+    Point p = {true,x,y};
+    return p;
 }
 
-
-
-int call(char* c, int input)
+void swap(int* tab, int i, int j)
 {
-    if(c[1] == ']')
-        return input;
-    if(c[1] == '*')
-    {
-        return star(c[2]-'0',input);
-    }
-    if(c[1] == '/')
-    {
-        return divi(c[2]-'0',input);
-    }
-    if(c[1] == 'o')
-    {
-        return oct(input);
-    }
-    if(c[1] == 'b')
-    {
-        return bksp(input);
-    }
-    if(c[2] == '-')
-    {
-        int n1 = c[1]-'0';
-        int n2 = c[4]-'0';
-        return arrow(n1,n2,input);
-    }
-    return num(c[1]-'0',input);
+    int tmp = tab[i];
+    tab[i] = tab[j];
+    tab[j] = tmp;
 }
 
-int num(int n,int input)
+void coordinates(Gnode* map,int origin)
 {
-    //printf("(n) ");
-    return input*10 +n;
-}
-int star(int n,int input)
-{
-    //printf("(s) ");
-    return input*n;
-}
-int divi(int n,int input)
-{
-    //printf("(d) ");
-    return input/n;
-}
-int arrow(int n1,int n2,int input)
-{
-    //printf("(a) ");
-    if(input == 0)
-        return n2;
+    map[origin].coords[0] = set_coords(0,0);
+
+    printf("%d\n",origin);
     
-    char s[5] = {'\0'};
-    itoa(input,s,10);
-    char c1 = n1 + '0';
-    char c2 = n2 + '0';
-    for(int i = 0; i< strlen(s); i++)
-    {
-        if(s[i] == c1)
-            s[i] = c2;
-    }
-    return atoi(s);
-}
+    //int right = map[origin].tabi[0];
+    int bot = map[origin].tabi[1];
 
-/*
-void to_str(char* str, int num)
-{
-    for(int i = 2; i>=0; i--)
+    //map[right].coords[0] = set_coords(1,0);
+    map[bot].coords[0] = set_coords(0,1);
+    
+    int j = bot;
+    int prev = origin;
+    int y = 1;
+    while(map[j].n > 2)
     {
-        int c = num - ((num/10)*10);
-        str[i] = c+'0';
-        num = num/10;
+        printf("%d, (%d,%d)\n",j,map[j].coords[0].x,map[j].coords[0].y);
+        y++;
+        int k = 0;
+        while(k < map[j].n && (map[map[j].tabi[k]].n >3 || map[j].tabi[k] == prev)){k++;}
+        prev = j;
+        j = map[j].tabi[k];
+        map[j].coords[0] = set_coords(0,y);
     }
-}*/
+    printf("%d, (%d,%d)\n",j,map[j].coords[0].x,map[j].coords[0].y);
 
-int oct(int input)
-{
-    //printf("(o) ");
-    char so[9] = {'\0'};
-    for(int i = 7; i>=0; i--)
+    int i = origin;
+    int lprev = 0;
+    int x = 1;
+    int k = 0;
+    do
     {
-        int b = puis(8,i);
-        int q = input/b;
-        int r = input % b;
-        input = r;
-        so[7-i] = q+'0';
-    }
-    return atoi(so);
-}
-int bksp(int input)
-{
-    //printf("(b) ");
-    return input / 10;
-}
+        k = 0;
+        while(k < map[i].n && (map[map[i].tabi[k]].n >3 || map[i].tabi[k] == lprev)){k++;}
+        lprev = i;
+        i = map[i].tabi[k];
+        map[i].coords[0] = set_coords(x,0);
 
-int puis(int a, int n)
-{
-    int r = 1;
-    for(int i =0; i< n; i++)
-    {
-        r*= a;
-    }
-    return r;
-}
-
-void eval2(int val,int * map,char** instr)
-{
-    //printf("a\n");
-    int tab[NB_INSTR] = {0};
-    int tb_sz = 0;
-    for(int i = 0; i< NB_INSTR; i++)
-    {
-        int out = call(instr[i],val);
-        if(out < 10000 && map[out] == 0)
+        int j = i;
+        int prev = 0;
+        int left = lprev;
+        int y = 1;
+        do
         {
-            printf("%d\n",out);
-            map[out] = 1;
-            tab[tb_sz] = out;
-            tb_sz++;
+            printf("%d, (%d,%d)\n",j,map[j].coords[0].x,map[j].coords[0].y);
+            
+            k = 0;
+            while(k < map[left].n && map[map[left].tabi[k]].coords[0].y != y){k++;}
+            j = inter(map,map[left].tabi[k],j,left);
+            left = map[left].tabi[k];
+            //printf("left : %d, y: %d\n",left,y);
+            map[j].coords[0] = set_coords(x,y);
+            y++;
+        }while(map[j].n > 3 || (map[j].n > 2 && map[i].n == 2));
+        x++;
+    }while(map[i].n > 2);
+}
+
+
+
+int inter(Gnode* map,int a, int b, int excl)
+{
+    for(int i = 0; i < map[a].n;i++)
+    {
+        if(lnk_to(map,map[a].tabi[i],b) && map[a].tabi[i] != excl)
+            return map[a].tabi[i];
+    }
+    return 0;
+}
+
+bool lnk_to(Gnode* map, int v1, int v2)
+{
+    //printf(" (c:%d) ", v1);
+    for(int i = 0;i < map[v1].n;i++)
+    {
+        if(map[v1].tabi[i] == v2)
+        {
+            //printf(" (ct:%d) ", v1);
+            return true;
         }
     }
-    for(int i = 0; i< tb_sz;i++)
+    //printf(" (cf:%d) ", v1);
+    return false;
+}
+
+void nd_init(Gnode* map, int i)
+{
+    map[i].n = 0;
+    map[i].tabi = malloc(sizeof(int)* 4);
+    if(map[i].tabi == NULL)
+        printf("erreur allocation memoire\n");
+
+    map[i].coords = malloc(sizeof(Point)* 12);
+    if(map[i].coords == NULL)
+        printf("erreur allocation memoire\n");
+    for(int j = 0; j<12; j++)
     {
-        eval2(tab[i],map,instr);
+       map[i].coords[j].def = false;
+       map[i].coords[j].x = 0;
+       map[i].coords[j].y = 0;
     }
+   
+}
+
+void add_value(Gnode* map, int i, int v)
+{
+    if(!lnk_to(map,i,v))
+    {
+        if(map[i].tabi == NULL)
+            nd_init(map,i);
+        map[i].tabi[map[i].n] = v;
+        map[i].n++;
+        //printf(" (a:%d) ", v);
+    }
+    //printf(" (at:%d) ", v);
 
 }
 
-void eval(Tree* tr,int* map,char** instr)
+void add_links(Gnode* map,char* line)
 {
-    int tab[NB_INSTR] = {0};
-    int tb_sz = 0;
-    for(int i = 0; i< NB_INSTR; i++)
+    char n1[5] = {'\0'};
+    char*c = line;
+    while(*c!='-')
     {
-        int out = call(instr[i],tr->val);
-        if(out < 10000 && map[out] == 0)
+        n1[(int)(c-line)] = *c;
+        c++;
+    }
+
+    int val = atoi(n1);
+    //printf("%d-", val);
+    if(map[val].tabi == NULL)
+        nd_init(map,val);
+
+    c++;
+    char* c2 = c;
+    char n[5] = {'\0'};
+    while(*c!='\0')
+    {
+        if(*c == ',')
         {
-            printf("%d\n",out);
-            map[out] = 1;
-            tab[tb_sz] = out;
-            tb_sz++;
+            int v = atoi(n);
+            //printf("%d,", v);
+            add_value(map,val,v);
+            add_value(map,v,val);
+            for(int i = 0; i<5;i++){n[i] = '\0';}
+            c++;
+            c2 = c;
+        }
+        else
+        {
+            n[(int)(c-c2)] = *c;
+            c++;
         }
     }
-    if(tb_sz == 0)
-        return;
-    
-    tab_to_nodes(tab,tb_sz,tr);
-    for(int i = 0; i< tb_sz;i++)
-    {
-        eval(tr->nodes[i],map,instr);
-    }
-
-}
-
-int divi_euclidienne(int a, int b)
-{
-    int q = 0;
-    while(a>=0)
-    {
-        a-=b;
-        q++;
-    }
-    return q-1;
+    int v = atoi(n);
+    //printf("%d\n\n", v);
+    add_value(map,val,v);
+    add_value(map,v,val);
 }

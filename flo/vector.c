@@ -98,3 +98,31 @@ void affichetab(int* tab,int taille){
   }
   printf("\n");
 }
+
+ptrvector createpv(){
+  ptrvector v;
+  v.data=NULL;
+  v.size=0;
+  v.capacity=0;
+  return v;
+}
+
+void resizepv(ptrvector* v, int N){
+  void** data = malloc(sizeof(void*)*N);
+  if(data==NULL){fprintf(stderr,"erreur allocation de data"); exit(1);}
+  for(int i=0; i<v->size; i++){
+    data[i]=v->data[i];
+  }
+  if(v->data!=NULL) free(v->data);
+  v->data=data;
+  v->capacity=N;
+}
+
+void pushpv(ptrvector* v, void* x){
+  if(v->size>=v->capacity){
+    if(v->capacity==0) resizepv(v,1);
+    else resizepv(v,(v->capacity)*2);
+  }
+  v->data[v->size]=x;
+  v->size++;
+}
