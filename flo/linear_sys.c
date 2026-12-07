@@ -37,6 +37,20 @@ bool meme_signe(int a, int b)
     return a*b > 0;
 }
 
+void decale(matrix m, int i,int h, int l)
+{
+    i++;
+    for(;i<l;i++)
+    {
+        for(int j = 0; j < h; j++)
+        {
+            int temp = m[j][i-1];
+            m[j][i-1] = m[j][i];
+            m[j][i] = temp; 
+        }
+    }
+}
+
 void pivot_gauss(matrix m,int* tab, int h, int l)
 {
     for(int i = 0; i< h; i++)
@@ -44,7 +58,10 @@ void pivot_gauss(matrix m,int* tab, int h, int l)
         int j = i;
         while(j<h && m[j][i]==0){j++;}
         if(j == h)
-            continue;
+        {
+            decale(m,i,h,l);
+            i--;
+        }
         int p = j;
         j++;
 
