@@ -66,6 +66,7 @@ void pivot_gauss(matrix m,int* tab, int h, int l)
 }
 
 
+
 //info est soit a soit f soit b
 
 typedef struct{
@@ -266,6 +267,20 @@ int main(void){
   int coordy=substitRec(matricey,H,L,secondsy,iX);
 
   printf("en x:%d en y:%d\n",coordx,coordy);
-
+  int h;
+   for (int i = 0; i< h; i++)
+    {
+        for(int j = h-i; j >= 0; j--)
+        {
+            int p =h-i;
+            int cl1 = - m[j][i];
+            int cl2 = m[p][i];
+                
+            add(m[p],m[j],cl1,cl2,l);
+            tab[j] = cl1* tab[p] + cl2 * tab[j];
+        }
+    } 
   return 0;
+  
+
 }
