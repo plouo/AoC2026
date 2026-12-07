@@ -5,9 +5,11 @@
 #include <stdio.h>
 #include <string.h>
 
+typedef char* ltype; 
+
 typedef struct node
 {
-    char* val;
+    ltype val;
     struct node* next;
 }Node;
 
@@ -19,11 +21,11 @@ typedef struct list
 
 List create_list();
 
-void push_front(List* lst, char* val);
+void push_front(List* lst, ltype val);
 
-char* pop_back(List* lst);
+ltype pop_back(List* lst);
 
-char* pop_front(List* lst);
+ltype pop_front(List* lst);
 
 void destroy(List* lst);
 

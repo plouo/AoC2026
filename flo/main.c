@@ -1,297 +1,240 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
+#include <inttypes.h>
 #include "vector.h"
+#include "str.h"
 #include "fichiers.h"
-#define MAP_SIZE 2500
 
-typedef struct point
+
+typedef struct Vecteur
 {
-    bool def;
-    int x;
-    int y;
-}Point;
+  int x;
+  int y;
+}vecteur;
 
-typedef struct graph_node
+typedef struct Cell
 {
-    int n;
-    int* tabi;
-    Point* coords;
-}Gnode;
+  char* s;
+  vecteur v;
+}cell;
 
-void add_links(Gnode* map,char* line);
-void nd_init(Gnode* map, int i);
-bool lnk_to(Gnode* map, int v1, int v2);
-void add_value(Gnode* map, int i, int v);
+typedef struct{
+  char info;
+  char* A;
+  char* B;
+  char* C;
+  int x;
+  int y;
+} instruct;
 
-void coordinates(Gnode* map,int origin);
-Point set_coords(int x, int y);
-int inter(Gnode* map,int a, int b, int excl);
+typedef struct persoVector{
+  instruct* data;
+  int size;
+  int capacity;
+} persovector;
 
+persovector createpv(){
+  persovector v;
+  v.data=NULL;
+  v.size=0;
+  v.capacity=0;
+  return v;
+}
 
-int main(void)
+void resizepv(persovector* v, int N){
+  instruct* data = (instruct*)malloc(sizeof(instruct)*N);
+  if(data==NULL){fprintf(stderr,"erreur allocation de data"); exit(1);}
+  for(int i=0; i<v->size; i++){
+    data[i]=v->data[i];
+  }
+  if(v->data!=NULL) free(v->data);
+  v->data=data;
+  v->capacity=N;
+}
+
+void pushpv(persovector* v, instruct x){
+  if(v->size>=v->capacity){
+    if(v->capacity==0) resizepv(v,1);
+    else resizepv(v,(v->capacity)*2);
+  }
+  v->data[v->size]=x;
+  v->size++;
+}
+
+vecteur vectFind(instruct* tab, int N, char* point){
+  vecteur res;
+  res.x=0;
+  res.y=0;
+  int i=0;
+  for(; i<N&&!(tab[i].info=='a'&&strcmp(tab[i].A,point)==0); i++);
+  if(i<N){
+    res.x=tab[i].x;
+    res.y=tab[i].y;
+  }
+  return res;
+}
+
+int find(char* id,cell* tab, int t_size)
 {
-    stringvector sv = createsv();
-    extract_lines2("input.txt",&sv);
-
-    Gnode map[MAP_SIZE] = {{0,NULL,NULL}};
-    
-    for(int i = 0; i< sv.size; i++)
+    for(int i = 0; i< t_size; i++)
     {
-        //printf("%s\n",sv.data[i]);
-        add_links(map,sv.data[i]);
+        if(strcmp(id,tab[i].s) == 0)
+            return i;
     }
-    int j = 0;
-    //printf("%d\n",j);
-    while(j< MAP_SIZE && map[j].n != 2){j++;}
-
-    coordinates(map,j);
+    return -1;
+}
 
 
-    /*
-    int prev = 0;
-    for(int i = 0; i < 20; i++)
-    {
-        printf("%d, (%d,%d)\n",j,map[j].coords[0].x,map[j].coords[0].y);
-        int k = 0;
-        while(k < map[j].n && (map[map[j].tabi[k]].n >3 || map[j].tabi[k] == prev)){k++;}
-        prev = j;
-        j = map[j].tabi[k];
+vecteur eval(persovector pv, instruct ins,cell* tab, int* t_size,char** tab_e,int* te_size);
+vecteur find_rec(persovector pv, char* id,cell* tab_c, int* tc_size,char** tab_e,int* te_size);
+  //début du main
+
+int main(void){
+  stringvector v = createsv();
+  extract_lines2("input.txt",&v);
+  for(int i=0; i<v.size; i++) {
+    printf(v.data[i]);
+    printf("\n");
+  }
+  printf("-----------------------\n");
+
+  persovector tabV=createpv();
+  resizepv(&tabV,v.size);
+  tabV.size=v.size;
+  instruct* tab=tabV.data;
+
+  for(int i=0; i<v.size; i++){
+    char* string=v.data[i];
+    int len=strlen(string);
+    stringvector phrase=createsv();
+    charvector word=createcv();
+    int j=0;
+    while(j<len){
+      while(!charin(" ,",string[j])){
+        pushcv(&word,string[j]);
+        j++;
+      }
+      pushcv(&word, '\0');
+      printf("%s",word.data);
+      printf(" ");
+      pushsv(&phrase, word.data);
+      word=createcv();
+      j++;
     }
-    //printf("%d\n",j);
-    int k = 0;
-    while(k < map[j].n && (map[map[j].tabi[k]].n >3 || map[j].tabi[k] == prev)){k++;}
-    int nxt = map[j].tabi[k];
-    //printf("%d\n",nxt);
-
-    int pprev = 0;
-    int top = prev;
-    int bot = nxt;
-    for(int i = 0; i < 20; i++)
-    {
-        //printf("%d\n",j);
-        int k = 0;
-        while(k < map[j].n && (map[j].tabi[k] == top || map[j].tabi[k] == pprev || map[j].tabi[k] == bot)){k++;}
-        pprev = j;
-        j = map[j].tabi[k];
-        top = inter(map,top,j,pprev);
-        bot = inter(map,bot,j,pprev);
-    }*/
-
-    int k;
-    for(int i = 0; i<MAP_SIZE; i++)
-    {
-        if(map[i].tabi != NULL && map[i].coords[0].x == 21 && map[i].coords[0].x == 21)
-            k = i;
-    }
-
-
-
-    printf("milieu : %d\n",k);
-
-    
-    map[1].coords[0].y = 41- map[1].coords[0].y;
-    map[2].coords[0].y = 41- map[2].coords[0].y;
-    map[3].coords[0].y = 41- map[3].coords[0].y;
-    map[2026].coords[0].y = 41- map[2026].coords[0].y;
-
-    map[1].coords[1].x = 47;
-    map[1].coords[1].y = 30;
-    map[2].coords[1].x = 29;
-    map[2].coords[1].y = 59;
-    map[3].coords[1].x = 56;
-    map[3].coords[1].y = 35;
-    
-    
-    printf("x:%d, y:%d\ttx %d, ty: %d\n",map[1].coords[0].x,map[1].coords[0].y,map[1].coords[1].x-map[1].coords[0].x,map[1].coords[1].y-map[1].coords[0].y);
-    printf("x:%d, y:%d\ttx %d, ty: %d\n",map[2].coords[0].x,map[2].coords[0].y,map[2].coords[1].x-map[2].coords[0].x,map[2].coords[1].y-map[2].coords[0].y);
-    printf("x:%d, y:%d\ttx %d, ty: %d\n",map[3].coords[0].x,map[3].coords[0].y,map[3].coords[1].x-map[3].coords[0].x,map[3].coords[1].y-map[3].coords[0].y);
-    printf("x:%d, y:%d\n",map[2026].coords[0].x,map[2026].coords[0].y);
-
-
-
-    for(int i = 0; i<MAP_SIZE; i++)
-    {
-        if(map[i].tabi != NULL)
-        {
-            free(map[i].tabi);
-            free(map[i].coords);
+    printf("\n");
+    instruct current;
+    current.info='0';
+    current.A="0x0";
+    current.B="0x0";
+    current.C="0x0";
+    current.x=0;
+    current.y=0;
+    for(j=0; j<phrase.size; j++){
+      char* currentword=phrase.data[j];
+      if(j>0){
+        char* lastword=phrase.data[j-1];
+        if(strcmp(lastword,"at")==0){
+          current.info='a';
+          current.x=stoint(currentword);
+        } else if(strcmp(lastword,"is")==0&&strcmp(currentword,"at")!=0&&strcmp(currentword,"between")!=0){
+          current.info='f';
+          current.x=stoint(currentword);
+        } else if(strcmp(lastword,"between")==0) {
+          printf("actual: %s last: %s\n",currentword,lastword);
+          current.info='b';
+          current.B=currentword;
+        } else if(strcmp(lastword,"and")==0) {
+          current.C=currentword;
+        } else if(strcmp(lastword,"from")==0) {
+          current.B=currentword; 
+        }else if(isint(lastword)&&isint(currentword)){
+          current.y=stoint(currentword);
         }
+      } else {
+        current.A=currentword;
+      }
     }
-    return 0;
-}
+    printf("info:%c A:%s B:%s C:%s x:%d y:%d\n",current.info,current.A,current.B,current.C,current.x,current.y);
+    printf("----------------\n");
+    tab[i]=current;
+  }
+  cell tabc[1000] = {NULL,{0,0}};
+  int t_size = 0;
+  char* tab_e[1000] = {NULL};
+  int te_size = 0;
+  vecteur vect = find_rec(tabV,"KN",tabc,&t_size,tab_e,&te_size);
+  printf("%d,%d\n",vect.x,vect.y);
 
-Point set_coords(int x, int y)
-{
-    Point p = {true,x,y};
-    return p;
-}
-
-void swap(int* tab, int i, int j)
-{
-    int tmp = tab[i];
-    tab[i] = tab[j];
-    tab[j] = tmp;
-}
-
-void coordinates(Gnode* map,int origin)
-{
-    map[origin].coords[0] = set_coords(0,0);
-
-    printf("%d\n",origin);
-    
-    //int right = map[origin].tabi[0];
-    int bot = map[origin].tabi[1];
-
-    //map[right].coords[0] = set_coords(1,0);
-    map[bot].coords[0] = set_coords(0,1);
-    
-    int j = bot;
-    int prev = origin;
-    int y = 1;
-    while(map[j].n > 2)
-    {
-        printf("%d, (%d,%d)\n",j,map[j].coords[0].x,map[j].coords[0].y);
-        y++;
-        int k = 0;
-        while(k < map[j].n && (map[map[j].tabi[k]].n >3 || map[j].tabi[k] == prev)){k++;}
-        prev = j;
-        j = map[j].tabi[k];
-        map[j].coords[0] = set_coords(0,y);
-    }
-    printf("%d, (%d,%d)\n",j,map[j].coords[0].x,map[j].coords[0].y);
-
-    int i = origin;
-    int lprev = 0;
-    int x = 1;
-    int k = 0;
-    do
-    {
-        k = 0;
-        while(k < map[i].n && (map[map[i].tabi[k]].n >3 || map[i].tabi[k] == lprev)){k++;}
-        lprev = i;
-        i = map[i].tabi[k];
-        map[i].coords[0] = set_coords(x,0);
-
-        int j = i;
-        int prev = 0;
-        int left = lprev;
-        int y = 1;
-        do
-        {
-            printf("%d, (%d,%d)\n",j,map[j].coords[0].x,map[j].coords[0].y);
-            
-            k = 0;
-            while(k < map[left].n && map[map[left].tabi[k]].coords[0].y != y){k++;}
-            j = inter(map,map[left].tabi[k],j,left);
-            left = map[left].tabi[k];
-            //printf("left : %d, y: %d\n",left,y);
-            map[j].coords[0] = set_coords(x,y);
-            y++;
-        }while(map[j].n > 3 || (map[j].n > 2 && map[i].n == 2));
-        x++;
-    }while(map[i].n > 2);
 }
 
 
 
-int inter(Gnode* map,int a, int b, int excl)
+
+
+vecteur eval(persovector pv, instruct ins,cell* tab, int* t_size,char** tab_e,int* te_size)
 {
-    for(int i = 0; i < map[a].n;i++)
+  if(ins.info == 'a')
+  {
+    tab[*t_size].s = ins.A;
+    tab[*t_size].v.x = ins.x;
+    tab[*t_size].v.y = ins.y;
+    *t_size += 1;
+    return tab[(*t_size)-1].v;
+  }
+  if(ins.info == 'f')
+  {
+    int i = find(ins.B,tab,*t_size);
+    vecteur v;
+    if(i == -1)
     {
-        if(lnk_to(map,map[a].tabi[i],b) && map[a].tabi[i] != excl)
-            return map[a].tabi[i];
+      v = find_rec(pv,ins.B,tab,t_size,tab_e,te_size);
     }
-    return 0;
+    else
+    {
+      v = tab[i].v;
+    }
+    v.x += ins.x;
+    v.y += ins.y;
+    return v;
+  }
+  if(ins.info == 'b')
+  {
+    int i1 = find(ins.B,tab,*t_size);
+    vecteur v1;
+    if(i1 == -1)
+    {
+      v1 = find_rec(pv,ins.B,tab,t_size,tab_e,te_size);
+    }
+    else
+    {
+      v1 = tab[i1].v;
+    }
+    int i2 = find(ins.C,tab,*t_size);
+    vecteur v2;
+    if(i2 == -1)
+    {
+      v2 = find_rec(pv,ins.C,tab,t_size,tab_e,te_size);
+    }
+    else
+    {
+      v2 = tab[i2].v;
+    }
+
+    vecteur v = {(v1.x+v2.x)/2,(v1.y+v2.y)/2};
+    return v;
+  }
 }
 
-bool lnk_to(Gnode* map, int v1, int v2)
+vecteur find_rec(persovector pv, char* id,cell* tab_c, int* tc_size,char** tab_e,int* te_size)
 {
-    //printf(" (c:%d) ", v1);
-    for(int i = 0;i < map[v1].n;i++)
-    {
-        if(map[v1].tabi[i] == v2)
-        {
-            //printf(" (ct:%d) ", v1);
-            return true;
-        }
-    }
-    //printf(" (cf:%d) ", v1);
-    return false;
-}
+  tab_e[*te_size] = id;
+  int i = 0;
+  while(i < pv.size && strcmp(id,pv.data[i].A) != 0){i++;}
+  if(i<pv.size)
+  {
+    instruct ins = pv.data[i];
+    return eval(pv,ins,tab_c,tc_size,tab_e,te_size);
+  }
 
-void nd_init(Gnode* map, int i)
-{
-    map[i].n = 0;
-    map[i].tabi = malloc(sizeof(int)* 4);
-    if(map[i].tabi == NULL)
-        printf("erreur allocation memoire\n");
-
-    map[i].coords = malloc(sizeof(Point)* 12);
-    if(map[i].coords == NULL)
-        printf("erreur allocation memoire\n");
-    for(int j = 0; j<12; j++)
-    {
-       map[i].coords[j].def = false;
-       map[i].coords[j].x = 0;
-       map[i].coords[j].y = 0;
-    }
-   
-}
-
-void add_value(Gnode* map, int i, int v)
-{
-    if(!lnk_to(map,i,v))
-    {
-        if(map[i].tabi == NULL)
-            nd_init(map,i);
-        map[i].tabi[map[i].n] = v;
-        map[i].n++;
-        //printf(" (a:%d) ", v);
-    }
-    //printf(" (at:%d) ", v);
-
-}
-
-void add_links(Gnode* map,char* line)
-{
-    char n1[5] = {'\0'};
-    char*c = line;
-    while(*c!='-')
-    {
-        n1[(int)(c-line)] = *c;
-        c++;
-    }
-
-    int val = atoi(n1);
-    //printf("%d-", val);
-    if(map[val].tabi == NULL)
-        nd_init(map,val);
-
-    c++;
-    char* c2 = c;
-    char n[5] = {'\0'};
-    while(*c!='\0')
-    {
-        if(*c == ',')
-        {
-            int v = atoi(n);
-            //printf("%d,", v);
-            add_value(map,val,v);
-            add_value(map,v,val);
-            for(int i = 0; i<5;i++){n[i] = '\0';}
-            c++;
-            c2 = c;
-        }
-        else
-        {
-            n[(int)(c-c2)] = *c;
-            c++;
-        }
-    }
-    int v = atoi(n);
-    //printf("%d\n\n", v);
-    add_value(map,val,v);
-    add_value(map,v,val);
 }

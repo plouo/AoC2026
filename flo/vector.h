@@ -49,11 +49,11 @@ void resizesv(stringvector* v, int N);
 
 void pushsv(stringvector* v, char* x);
 
-ptrvector createpv();
-
-void resizepv(ptrvector* v, int N);
-
-void pushpv(ptrvector* v, void* x);
+//ptrvector createpv();
+//
+//void resizepv(ptrvector* v, int N);
+//
+//void pushpv(ptrvector* v, void* x);
 
 void affichetab(int* tab,int taille);
 /*int main(void){

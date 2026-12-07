@@ -9,12 +9,12 @@ List create_list()
     return l;
 }
 
-void push_front(List* lst, char* val)
+void push_front(List* lst, ltype val)
 {
     if(val == NULL)
         return;
     int chr_len = strlen(val);
-    char* new_val = malloc(sizeof(char)*chr_len);
+    ltype new_val = malloc(sizeof(ltype)*chr_len);
     if(new_val == NULL)
     {
         fprintf(stderr,"erreur allocation memoire\n");
@@ -36,13 +36,13 @@ void push_front(List* lst, char* val)
     lst->len +=1;
 }
 
-char* pop_back(List* lst)
+ltype pop_back(List* lst)
 {
     if(lst->node == NULL)
         return NULL;
     if(lst->node->next == NULL)
     {
-        char* v = lst->node->val;
+        ltype v = lst->node->val;
         free(lst->node);
         lst->node = NULL;
         lst->len = 0;
@@ -54,13 +54,24 @@ char* pop_back(List* lst)
     
     Node* tmp = n->next;
     n->next = NULL;
-    char* v = tmp->val;
+    ltype v = tmp->val;
     free(tmp);
     lst->len -= 1;
     return v; 
 }
 
-char* pop_front(List* lst);
+ltype pop_front(List* lst)
+{
+    if(lst->node == NULL)
+        return NULL;
+
+    ltype v = lst->node->val;
+    Node* tmp = lst->node;
+    lst->node = tmp->next;
+    free(tmp);
+    lst->len -=1;
+    return v;
+}
 
 void destroy(List* lst)
 {

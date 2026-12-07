@@ -99,6 +99,7 @@ void affichetab(int* tab,int taille){
   printf("\n");
 }
 
+/*
 ptrvector createpv(){
   ptrvector v;
   v.data=NULL;
@@ -126,3 +127,4 @@ void pushpv(ptrvector* v, void* x){
   v->data[v->size]=x;
   v->size++;
 }
+*/
