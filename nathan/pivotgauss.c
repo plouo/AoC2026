@@ -46,17 +46,118 @@ void pushpv(persovector* v, instruct x){
 }
 
 int substitRec(int** matrice, int H, int L, int* seconds, int diagI){
-  int res=seconds[diagI];
+  int res=0;
+  int mul=1;
   for(int j=diagI+1; j<L; j++){
     if(matrice[diagI][j]!=0){
-      res+=matrice[diagI][j]*substitRec(matrice,H,L,seconds,j);
+      res=res*matrice[j][j];
+      mul=mul*matrice[j][j];
+      res-=matrice[diagI][j]*substitRec(matrice,H,L,seconds,j);
     }
   }
-  return res;
+  return res+mul*seconds[diagI];
+}
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdbool.h>
+
+
+typedef int** matrix;
+
+
+
+void add(int* l1, int* l2,int cl1, int cl2, int l)
+{
+    for(int i = 0; i<l; i++)
+    {
+        l2[i] = (cl1* l1[i]) + (cl2 * l2[i]);
+    }
+}
+
+void swap_val(int* tab, int i, int j)
+{
+    int temp = tab[i];
+    tab[i] = tab[j];
+    tab[j] = temp;
+}
+
+
+void swap_line(int** tab, int i, int j)
+{
+    int* temp = tab[i];
+    tab[i] = tab[j];
+    tab[j] = temp;
+}
+
+bool meme_signe(int a, int b)
+{
+    return a*b > 0;
+}
+
+void decale(matrix m, int i,int h, int l)
+{
+    i++;
+    for(;i<l;i++)
+    {
+        for(int j = 0; j < h; j++)
+        {
+            int temp = m[j][i-1];
+            m[j][i-1] = m[j][i];
+            m[j][i] = temp; 
+        }
+    }
+}
+
+void pivot_gauss(matrix m,int* tab, int h, int l)
+{
+    int c=0;
+    for(int i = 0; i< h-c; i++)
+    {
+        int j = 0;
+      bool nul=true;
+      while(j<i){
+        if(m[j][i]!=0){
+          nul=false;
+        }
+        j++;
+      }
+        while(j<h && m[j][i]==0){j++;}
+        if(j == h&&nul)
+        {
+            decale(m,i,h,l);
+            i--;
+            c++;
+            continue;
+        }
+        int p = j;
+        j++;
+
+        while(j<h)
+        {
+            if(m[j][i] != 0)
+            {
+                int cl1 = - m[j][i];
+                int cl2 = m[p][i];
+                
+                add(m[p],m[j],cl1,cl2,l);
+                tab[j] = cl1* tab[p] + cl2 * tab[j];
+            }
+            j++;
+        }
+        swap_line(m,i,p);
+        swap_val(tab,i,p);
+    }
+}
+
+void mulmat(int* tab,int N, int coeff){
+  for(int i=0; i<N; i++){
+    tab[i]*=coeff;
+  }
 }
 
 int main(void){
-  stringvector v = createsv();
+  /*stringvector v = createsv();
   extract_lines("./input",&v);
   for(int i=0; i<v.size; i++) {
     printf(v.data[i]);
@@ -132,10 +233,12 @@ int main(void){
   }
 
   printf("taille v:%d taille tabV:%d\n",v.size,tabV.size);
-  printf("nombre de points:%d\n",points.size);
+
 
   int H=v.size;
   int L=points.size;
+
+  printf("H:%d L:%d\n",H,L);
 
   int* secondsx = (int*)malloc(sizeof(int)*H);
   int* secondsy = (int*)malloc(sizeof(int)*H);
@@ -180,26 +283,90 @@ int main(void){
     }
     matricex[i]=lignex;
     matricey[i]=ligney;
-  }
+  }*/
 
+  int matrice[3][4]={
+    {0,2,1,},
+    {1,2,-1,},
+    {1,2,-3,}
+  };
+
+  int seconds[3]={1,2,0};
+
+  int H=3;
+  int L=3;
+
+  int* secondsx = (int*)malloc(sizeof(int)*H);
+  int* secondsy = (int*)malloc(sizeof(int)*H);
+
+  int** matricex = (int**)malloc(sizeof(int*)*H);
+  int** matricey = (int**)malloc(sizeof(int*)*H);
   for(int i=0; i<H; i++){
-    affichetab(matricex[i],L);
-    printf("second membre:%d\n",secondsx[i]);
+    int* lignex = (int*)malloc(sizeof(int)*L);
+    int* ligney = (int*)malloc(sizeof(int)*L);
+    secondsx[i]=seconds[i];
+    secondsy[i]=seconds[i];
+    for(int j=0; j<L; j++){
+      lignex[j]=matrice[i][j];
+      ligney[j]=matrice[i][j];
+      }
+    matricex[i]=lignex;
+    matricey[i]=ligney;
   }
 
   //ECHELONNAGE, PIVOT DE GAUSS
 
+  printf("oncommenceflo\n");
+
+  pivot_gauss(matricex,secondsx,H,L);
+  pivot_gauss(matricey,secondsy,H,L);
   
-
   //RECHERCHE
+  for(int j=0; j<H; j++){
+    for(int i=0; i<H; i++){
+      printf("%d,",matricex[j][i]);
+    }
+    printf("%d",secondsx[j]);
+    printf("\n\n");
+  }
 
+  printf("fin de tab\n");
+  /*printf("Fin de boucle\n");
   int iX=0;
   for(;iX<L&&(strcmp("X",points.data[iX])!=0);iX++);
-  if(iX>=L) printf("erreur iX\n");
-  int coordx=substitRec(matricex,H,L,secondsx,iX);
-  int coordy=substitRec(matricey,H,L,secondsy,iX);
+  if(iX>=L) printf("erreur iX\n");*/
+  int iX=0;
+  /*int coordx=substitRec(matricex,H,L,secondsx,iX);
+  int coordy=substitRec(matricey,H,L,secondsy,iX);*/
 
-  printf("en x:%d en y:%d\n",coordx,coordy);
+  for(int i=H-1; i>=iX; i--){
+    for(int j=i+1; j<L; j++){
+      int coeffi=matricex[j][j];
+      int coeffj=matricex[i][j];
+      mulmat(matricex[i],L,coeffi);
+      secondsx[i]*=coeffi;
+      matricex[i][j]=0;
+      secondsx[i]-=coeffj*secondsx[j];
+    }
+  }
+
+  printf("en x:%d en y:%d\n",secondsx[iX],secondsy[iX]);
+  printf("coeff:%d\n",matricex[iX][iX]);
+
+    /*for (int i = H-1; i>0; i--)
+    {
+        for(int j = i-1; j >= 0; j--)
+        {
+            int p =i;
+            int cl1 = - matricex[j][i];
+            int cl2 = matricex[p][i];
+                
+            add(matricex[p],matricex[j],cl1,cl2,H);
+            secondsx[j] = cl1* secondsx[p] + cl2 * secondsx[j];
+        }
+    } 
+
+  printf("%d coeff:%d\n",secondsx[0],matricex[0][0]);*/
 
   return 0;
 }
